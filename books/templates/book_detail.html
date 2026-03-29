@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>{{ book.title }} - 图书详情</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .detail-card {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #4CAF50;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        .book-meta {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .info-row {
+            display: flex;
+            margin: 15px 0;
+            border-bottom: 1px dashed #eee;
+            padding-bottom: 10px;
+        }
+
+        .info-label {
+            width: 100px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .info-value {
+            flex: 1;
+            color: #333;
+        }
+
+        .copies-info {
+            display: flex;
+            gap: 30px;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #e8f5e9;
+            border-radius: 8px;
+        }
+
+        .copies-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .copies-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .copies-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .status-available {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .status-unavailable {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin: 30px 0 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            transition: all 0.3s;
+        }
+
+        .btn-borrow {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .btn-borrow:hover:not(.disabled) {
+            background-color: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-back {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        .btn-back:hover {
+            background-color: #0b7dda;
+            transform: translateY(-2px);
+        }
+
+        .disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .messages {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            color: white;
+            animation: slideIn 0.3s ease;
+        }
+
+        .alert-success {
+            background-color: #4CAF50;
+        }
+
+        .alert-error {
+            background-color: #f44336;
+        }
+
+        .navbar {
+            background-color: #333;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        .navbar a {
+            float: left;
+            display: block;
+            color: white;
+            text-align: center;
+            padding: 14px 20px;
+            text-decoration: none;
+        }
+
+        .navbar a:hover {
+            background-color: #4CAF50;
+        }
+
+        .navbar .user-info {
+            float: right;
+            padding: 14px 20px;
+            color: white;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- 导航栏 -->
+<div class="navbar">
+    <a href="/">首页</a>
+    <a href="/my-borrows/">我的借阅</a>
+    {% if user.is_authenticated %}
+        <div class="user-info">欢迎，{{ user.username }} | <a href="/logout/" style="color: white; padding: 0;">退出</a>
+        </div>
+    {% else %}
+        <a href="/login/" style="float: right;">登录</a>
+        <a href="/register/" style="float: right;">注册</a>
+    {% endif %}
+</div>
+
+{% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<div class="detail-card">
+    <h1>📖 {{ book.title }}</h1>
+
+    <div class="book-meta">
+        <div class="info-row">
+            <span class="info-label">作者：</span>
+            <span class="info-value">{{ book.author }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">ISBN：</span>
+            <span class="info-value">{{ book.isbn }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">出版社：</span>
+            <span class="info-value">{{ book.publisher }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">出版日期：</span>
+            <span class="info-value">{{ book.publish_date|date:"Y年m月d日" }}</span>
+        </div>
+    </div>
+
+    <div class="copies-info">
+        <div class="copies-item">
+            <div class="copies-number">{{ book.total_copies }}</div>
+            <div class="copies-label">总册数</div>
+        </div>
+        <div class="copies-item">
+            <div class="copies-number">{{ book.available_copies }}</div>
+            <div class="copies-label">可借册数</div>
+        </div>
+        <div class="copies-item">
+            <div class="copies-number">{{ book.total_copies|add:"-"|add:book.available_copies }}</div>
+            <div class="copies-label">已借出</div>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin: 20px 0;">
+        {% if book.available_copies > 0 %}
+            <span class="status status-available">可借</span>
+        {% else %}
+            <span class="status status-unavailable">不可借</span>
+        {% endif %}
+    </div>
+
+    <div class="btn-group">
+        {% if user.is_authenticated %}
+            {% if book.available_copies > 0 %}
+                <a href="/borrow/{{ book.id }}/" class="btn btn-borrow">📖 借阅此书</a>
+            {% else %}
+                <a href="#" class="btn btn-borrow disabled">暂时不可借</a>
+            {% endif %}
+        {% else %}
+            <a href="/login/" class="btn btn-borrow">请先登录</a>
+        {% endif %}
+        <a href="/" class="btn btn-back">← 返回列表</a>
+    </div>
+</div>
+
+<div class="footer">
+    <p>© 2024 图书管理系统</p>
+</div>
+</body>
+</html>
